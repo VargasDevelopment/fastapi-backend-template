@@ -6,6 +6,7 @@ A small backend-only FastAPI starter with the parts I tend to want in every API:
 - Pydantic settings from environment variables and `.env`
 - SQLModel models with Alembic migrations
 - PostgreSQL for normal development, SQLite-friendly tests
+- Small SQLModel CRUD helpers that take an explicit `Session`
 - Cookie-based JWT auth with a reusable auth context dependency
 - Health and readiness endpoints
 - Pytest, Ruff, Docker, Docker Compose, and GitHub Actions
@@ -68,6 +69,22 @@ AUTH_ENABLE_DEV_LOGIN=false
 ```
 
 When adding a real provider, keep the same final step: verify the provider token, get or create the local `User`, then call `issue_login_cookie`.
+
+## Database Helpers
+
+The template includes generic helpers in `app.db.crud`:
+
+- `create(session, Model, data)`
+- `get(session, Model, id)`
+- `get_by(session, Model, **filters)`
+- `list_all(session, Model, limit=100, offset=0, **filters)`
+- `paginate(session, Model, limit=100, offset=0, **filters)`
+- `update(session, instance, data)`
+- `delete_by_id(session, Model, id)`
+- `delete_where(session, Model, **filters)`
+- `exists(session, Model, **filters)`
+
+They intentionally take an explicit `Session` instead of importing a global engine. That keeps tests and transaction boundaries straightforward.
 
 ## Commands
 
